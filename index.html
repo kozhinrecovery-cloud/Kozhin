@@ -10,7 +10,7 @@
     <style>
         :root {
             --bg-dark: #07101c;
-            --card-bg: rgba(13, 27, 46, 0.82);
+            --card-bg: rgba(13, 27, 46, 0.84);
             --blue: #3b7dd8;
             --mint: #5ef2c6;
             --text-main: #f2f8ff;
@@ -178,14 +178,30 @@
         .specialty {
             color: var(--text-muted);
             font-size: 14px;
-            margin-bottom: 22px;
+            margin-bottom: 16px;
+        }
+
+        /* ناونیشان و مۆبایل لە ژێر لۆگۆ */
+        .info-box {
+            text-align: right;
+            padding: 15px 18px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(94, 242, 198, 0.18);
+            font-size: 14px;
+            line-height: 1.85;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+        }
+
+        .info-box strong {
+            color: var(--text-main);
         }
 
         .links {
             display: flex;
             flex-direction: column;
             gap: 12px;
-            margin-bottom: 22px;
         }
 
         .btn-link {
@@ -200,7 +216,10 @@
             border: 1px solid rgba(255, 255, 255, 0.1);
             font-weight: 600;
             font-size: 15px;
+            cursor: pointer;
             transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+            width: 100%;
+            font-family: inherit;
         }
 
         .btn-link:hover {
@@ -236,37 +255,148 @@
             color: #ffffff;
         }
 
+        .btn-heroes {
+            background: linear-gradient(135deg, rgba(94, 242, 198, 0.16), rgba(59, 125, 216, 0.22));
+            border: 1px solid rgba(94, 242, 198, 0.45);
+            color: #ffffff;
+        }
+
         .bg-phone { background: rgba(255, 255, 255, 0.2); color: #fff; }
         .bg-whatsapp { background: rgba(37, 211, 102, 0.18); color: #25D366; }
         .bg-instagram { background: rgba(225, 48, 108, 0.18); color: #E1306C; }
         .bg-tiktok { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
         .bg-facebook { background: rgba(24, 119, 242, 0.2); color: #1877F2; }
         .bg-snapchat { background: rgba(255, 252, 0, 0.18); color: #FFFC00; }
+        .bg-heroes { background: rgba(94, 242, 198, 0.22); color: var(--mint); font-size: 20px; }
 
         .arrow {
-            color: rgba(255, 255, 255, 0.5);
+            color: rgba(255, 255, 255, 0.55);
             font-size: 16px;
         }
 
-        .info-box {
-            text-align: right;
-            padding: 16px 18px;
-            border-radius: 18px;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            font-size: 14px;
-            line-height: 1.85;
-            color: var(--text-muted);
-        }
-
-        .info-box strong {
-            color: var(--text-main);
-        }
-
         footer {
-            margin-top: 18px;
+            margin-top: 20px;
             font-size: 12px;
             color: var(--text-muted);
+        }
+
+        /* گەلەری The Heroes */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 8, 15, 0.86);
+            backdrop-filter: blur(10px);
+            z-index: 50;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 720px;
+            max-height: 86vh;
+            overflow-y: auto;
+            background: #0d1b2e;
+            border: 1px solid rgba(94, 242, 198, 0.35);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Inter', 'Noto Naskh Arabic', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--mint);
+        }
+
+        .close-btn {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 12px;
+            padding: 6px 14px;
+            font-size: 14px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .heroes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+        }
+
+        .hero-tile {
+            aspect-ratio: 1 / 1;
+            border-radius: 16px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .hero-tile img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .hero-fallback {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px;
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        /* بینینی وێنە بە گەورەیی */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.92);
+            z-index: 80;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+
+        .lightbox.open {
+            display: flex;
+        }
+
+        .lightbox img {
+            max-width: 100%;
+            max-height: 85vh;
+            border-radius: 18px;
+            border: 1px solid rgba(94, 242, 198, 0.4);
         }
     </style>
 </head>
@@ -294,7 +424,22 @@
             <h1>Kozhin Recovery Clinic</h1>
             <p class="specialty">کلینیکی چارەسەری سروشتی و چاکبوونەوەی کۆژین</p>
 
+            <!-- ناونیشان و مۆبایل لە ژێر لۆگۆ -->
+            <div class="info-box">
+                <div><strong>ناونیشان:</strong> سلێمانی — شەقامی ٦٠ مەتری خوار بەڕگەر کینگ، تەنیشت مزگەوتی نائله خان، بەرامبەر جووت سایدی تووی مەلیک</div>
+                <div><strong>مۆبایل:</strong> <span dir="ltr">0772 856 6000</span></div>
+            </div>
+
             <div class="links">
+                <!-- دوگمەی The Heroes -->
+                <button class="btn-link btn-heroes" type="button" id="openHeroesBtn">
+                    <div class="btn-content">
+                        <span class="icon-box bg-heroes">💪</span>
+                        <span style="font-family: 'Inter', sans-serif;">The Heroes</span>
+                    </div>
+                    <span class="arrow">20 وێنە ←</span>
+                </button>
+
                 <!-- پەیوەندی ڕاستەوخۆ -->
                 <a class="btn-link btn-primary" href="tel:07728566000">
                     <div class="btn-content">
@@ -362,16 +507,79 @@
                 </a>
             </div>
 
-            <div class="info-box">
-                <div><strong>ناونیشان:</strong> سلێمانی — شەقامی ٦٠ مەتری خوار بەڕگەر کینگ، تەنیشت مزگەوتی نائله خان، بەرامبەر جووت سایدی تووی مەلیک</div>
-                <div><strong>مۆبایل:</strong> <span dir="ltr">0772 856 6000</span></div>
-            </div>
-
             <footer>Kozhin Recovery Clinic • Sulaymaniyah</footer>
         </main>
     </div>
 
+    <!-- مۆداڵی گەلەری The Heroes -->
+    <div class="modal-backdrop" id="heroesModal" aria-hidden="true">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <span>💪</span>
+                    <span>The Heroes</span>
+                </div>
+                <button class="close-btn" type="button" id="closeHeroesBtn">داخستن</button>
+            </div>
+            <div class="heroes-grid" id="heroesGrid"></div>
+        </div>
+    </div>
+
+    <!-- بینینی وێنە بە گەورەیی -->
+    <div class="lightbox" id="lightbox">
+        <img id="lightboxImg" src="" alt="Hero photo">
+    </div>
+
     <script>
+        const heroIds = [
+            "tp6mw7cm", "Z3yWfZr", "zhCjpk3g", "vxvsYLdX", "JWjGNRnf",
+            "0yGPsJ5H", "v6Nv9wJx", "Cp7smgmd", "8gn6C06k", "pvTmfM1x",
+            "r2MzsLpJ", "j99yzqcn", "fYcY0KTd", "Xffj7zx0", "sdfsMgv6",
+            "pB4km1vx", "GQGhhn47", "Kc9JfdpY", "jvy9HCJV", "GvShZSRz"
+        ];
+
+        const heroesGrid = document.getElementById("heroesGrid");
+        const heroesModal = document.getElementById("heroesModal");
+        const openHeroesBtn = document.getElementById("openHeroesBtn");
+        const closeHeroesBtn = document.getElementById("closeHeroesBtn");
+        const lightbox = document.getElementById("lightbox");
+        const lightboxImg = document.getElementById("lightboxImg");
+
+        heroIds.forEach((id, idx) => {
+            const tile = document.createElement("div");
+            tile.className = "hero-tile";
+
+            const img = document.createElement("img");
+            img.src = `https://i.ibb.co/${id}/image.jpg`;
+            img.alt = `Hero ${idx + 1}`;
+            img.loading = "lazy";
+
+            img.addEventListener("click", () => {
+                lightboxImg.src = img.src;
+                lightbox.classList.add("open");
+            });
+
+            img.addEventListener("error", () => {
+                tile.innerHTML = `
+                    <a class="hero-fallback" href="https://ibb.co/${id}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+                        <span>💪</span>
+                        <span>Hero #${idx + 1}</span>
+                    </a>
+                `;
+            });
+
+            tile.appendChild(img);
+            heroesGrid.appendChild(tile);
+        });
+
+        openHeroesBtn.addEventListener("click", () => heroesModal.classList.add("open"));
+        closeHeroesBtn.addEventListener("click", () => heroesModal.classList.remove("open"));
+        heroesModal.addEventListener("click", (e) => {
+            if (e.target === heroesModal) heroesModal.classList.remove("open");
+        });
+        lightbox.addEventListener("click", () => lightbox.classList.remove("open"));
+
+        // باکگراوندی جووڵاو بەرەو خوارەوە
         const canvas = document.getElementById("flowCanvas");
         const ctx = canvas.getContext("2d");
 
