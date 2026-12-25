@@ -194,11 +194,12 @@
             justify-content: space-between;
             text-decoration: none;
             color: var(--text-main);
-            padding: 14px 18px;
+            padding: 13px 16px;
             border-radius: 16px;
             background: rgba(255, 255, 255, 0.04);
             border: 1px solid rgba(255, 255, 255, 0.1);
             font-weight: 600;
+            font-size: 15px;
             transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
         }
 
@@ -208,10 +209,43 @@
             border-color: var(--mint);
         }
 
+        .btn-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .icon-box {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .icon-box svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
         .btn-primary {
             background: linear-gradient(135deg, var(--blue), #1ea896);
             border: none;
             color: #ffffff;
+        }
+
+        .bg-phone { background: rgba(255, 255, 255, 0.2); color: #fff; }
+        .bg-whatsapp { background: rgba(37, 211, 102, 0.18); color: #25D366; }
+        .bg-instagram { background: rgba(225, 48, 108, 0.18); color: #E1306C; }
+        .bg-tiktok { background: rgba(255, 255, 255, 0.12); color: #ffffff; }
+        .bg-facebook { background: rgba(24, 119, 242, 0.2); color: #1877F2; }
+        .bg-snapchat { background: rgba(255, 252, 0, 0.18); color: #FFFC00; }
+
+        .arrow {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 16px;
         }
 
         .info-box {
@@ -261,19 +295,70 @@
             <p class="specialty">کلینیکی چارەسەری سروشتی و چاکبوونەوەی کۆژین</p>
 
             <div class="links">
+                <!-- پەیوەندی ڕاستەوخۆ -->
                 <a class="btn-link btn-primary" href="tel:07728566000">
-                    <span>پەیوەندی ڕاستەوخۆ (0772 856 6000)</span>
-                    <span>📞</span>
+                    <div class="btn-content">
+                        <span class="icon-box bg-phone">
+                            <svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.24 1.01l-2.21 2.2z"/></svg>
+                        </span>
+                        <span>پەیوەندی ڕاستەوخۆ (<span dir="ltr">0772 856 6000</span>)</span>
+                    </div>
+                    <span class="arrow">←</span>
                 </a>
 
+                <!-- واتسئەپ -->
+                <a class="btn-link" href="https://wa.me/9647728566000" target="_blank" rel="noopener noreferrer">
+                    <div class="btn-content">
+                        <span class="icon-box bg-whatsapp">
+                            <svg viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm5.8 14.13c-.24.68-1.42 1.31-1.95 1.38-.5.07-1.13.1-1.83-.12-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.93-4.37-.15-.19-1.18-1.57-1.18-2.99 0-1.42.75-2.12 1.01-2.41.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.15.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.75 1.23 1.61 1.99 1.11.98 2.04 1.29 2.33 1.43.29.15.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.69.8 1.98.94.29.15.48.22.55.34.07.12.07.7-.17 1.38z"/></svg>
+                        </span>
+                        <span>واتسئەپ — <span dir="ltr">0772 856 6000</span></span>
+                    </div>
+                    <span class="arrow">←</span>
+                </a>
+
+                <!-- ئینستاگرام -->
                 <a class="btn-link" href="https://www.instagram.com/recovery_clinic11?dmpr=MWhueXVoMmoxang5dg==" target="_blank" rel="noopener noreferrer">
-                    <span>ئینستاگرام — recovery_clinic11</span>
-                    <span>📸</span>
+                    <div class="btn-content">
+                        <span class="icon-box bg-instagram">
+                            <svg viewBox="0 0 24 24"><path d="M7.75 2h8.5A5.75 5.75 0 0122 7.75v8.5A5.75 5.75 0 0116.25 22h-8.5A5.75 5.75 0 012 16.25v-8.5A5.75 5.75 0 017.75 2zm0 1.8A3.95 3.95 0 003.8 7.75v8.5a3.95 3.95 0 003.95 3.95h8.5a3.95 3.95 0 003.95-3.95v-8.5a3.95 3.95 0 00-3.95-3.95h-8.5zm8.95 2a1.1 1.1 0 110 2.2 1.1 1.1 0 010-2.2zM12 7a5 5 0 110 10 5 5 0 010-10zm0 1.8a3.2 3.2 0 100 6.4 3.2 3.2 0 000-6.4z"/></svg>
+                        </span>
+                        <span>ئینستاگرام — recovery_clinic11</span>
+                    </div>
+                    <span class="arrow">←</span>
                 </a>
 
+                <!-- تیکتۆک -->
                 <a class="btn-link" href="https://www.tiktok.com/@recovery.clinic6?_r=1&_t=ZS-9CX1b2v6dlg" target="_blank" rel="noopener noreferrer">
-                    <span>تیکتۆک — @recovery.clinic6</span>
-                    <span>🎵</span>
+                    <div class="btn-content">
+                        <span class="icon-box bg-tiktok">
+                            <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64c.29 0 .58.04.86.12V9.4a6.33 6.33 0 00-.86-.06A6.34 6.34 0 003.14 15.7a6.34 6.34 0 0010.82 4.48 6.29 6.29 0 001.86-4.48V8.81a8.26 8.26 0 004.77 1.52V6.88a4.8 4.8 0 01-1-.19z"/></svg>
+                        </span>
+                        <span>تیکتۆک — @recovery.clinic6</span>
+                    </div>
+                    <span class="arrow">←</span>
+                </a>
+
+                <!-- فەیسبووک -->
+                <a class="btn-link" href="https://www.facebook.com/profile.php?id=61561083730079" target="_blank" rel="noopener noreferrer">
+                    <div class="btn-content">
+                        <span class="icon-box bg-facebook">
+                            <svg viewBox="0 0 24 24"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.99 3.66 9.13 8.44 9.88v-6.99H7.9V12h2.54V9.8c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99C18.34 21.13 22 16.99 22 12z"/></svg>
+                        </span>
+                        <span>فەیسبووک — Kozhin Recovery Clinic</span>
+                    </div>
+                    <span class="arrow">←</span>
+                </a>
+
+                <!-- سناپچات -->
+                <a class="btn-link" href="https://www.snapchat.com/t/IJ6ZICJG" target="_blank" rel="noopener noreferrer">
+                    <div class="btn-content">
+                        <span class="icon-box bg-snapchat">
+                            <svg viewBox="0 0 24 24"><path d="M12.16 2c2.88 0 5.05 2.04 5.05 5.14 0 .64-.08 1.56-.17 2.23.28.14.67.22.97.22.39 0 .74-.14.91-.32.16-.17.44-.17.61 0 .2.2.19.56-.02.83-.3.38-.85.68-1.56.82-.19.04-.35.14-.38.31-.04.22.07.52.27.85.56.92 1.49 1.84 2.66 2.18.23.07.37.27.36.5-.02.31-.31.59-.86.76-.57.17-1.15.27-1.53.44-.19.09-.29.27-.33.54-.04.27-.14.53-.44.58-.23.04-.5-.05-.83-.12-.36-.08-.77-.15-1.22-.15-.53 0-1.01.14-1.52.49-.74.52-1.45 1.15-2.61 1.15-1.16 0-1.88-.63-2.62-1.15-.51-.35-.99-.49-1.52-.49-.45 0-.86.07-1.22.15-.33.07-.6.16-.83.12-.3-.05-.4-.31-.44-.58-.04-.27-.14-.45-.33-.54-.38-.17-.96-.27-1.53-.44-.55-.17-.84-.45-.86-.76-.01-.23.13-.43.36-.5 1.17-.34 2.1-1.26 2.66-2.18.2-.33.31-.63.27-.85-.03-.17-.19-.27-.38-.31-.71-.14-1.26-.44-1.56-.82-.21-.27-.22-.63-.02-.83.17-.17.45-.17.61 0 .17.18.52.32.91.32.3 0 .69-.08.97-.22-.09-.67-.17-1.59-.17-2.23C7.11 4.04 9.28 2 12.16 2z"/></svg>
+                        </span>
+                        <span>سناپچات — Kozhin Recovery</span>
+                    </div>
+                    <span class="arrow">←</span>
                 </a>
             </div>
 
@@ -297,7 +382,6 @@
         window.addEventListener("resize", resize);
         resize();
 
-        // تەنۆلکە و هێڵی جووڵاو بەرەو خوارەوە
         const streaks = Array.from({ length: 28 }, () => ({
             x: Math.random() * canvas.width,
             y: Math.random() * canvas.height,
