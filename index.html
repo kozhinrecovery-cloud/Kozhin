@@ -1,1 +1,338 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kozhin Recovery Clinic | کلینیکی کۆژین</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #07101c;
+            --card-bg: rgba(13, 27, 46, 0.82);
+            --blue: #3b7dd8;
+            --mint: #5ef2c6;
+            --text-main: #f2f8ff;
+            --text-muted: #9eb3cb;
+            --border-soft: rgba(94, 242, 198, 0.24);
+        }
 
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #0f2542 0%, var(--bg-dark) 68%);
+            color: var(--text-main);
+            font-family: 'Noto Naskh Arabic', 'Inter', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            padding: 34px 16px 56px;
+        }
+
+        /* باکگراوندی جووڵاو بەرەو خوارەوە */
+        #flowCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .ambient-blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(105px);
+            z-index: 0;
+            pointer-events: none;
+            animation: driftDown 12s ease-in-out infinite alternate;
+        }
+
+        .blob-1 {
+            width: 340px;
+            height: 340px;
+            background: rgba(59, 125, 216, 0.22);
+            top: -90px;
+            right: -70px;
+        }
+
+        .blob-2 {
+            width: 320px;
+            height: 320px;
+            background: rgba(94, 242, 198, 0.14);
+            bottom: -80px;
+            left: -70px;
+            animation-delay: -5s;
+        }
+
+        @keyframes driftDown {
+            0% { transform: translateY(-18px) scale(1); }
+            100% { transform: translateY(36px) scale(1.1); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 540px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-soft);
+            border-radius: 28px;
+            padding: 34px 22px 28px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+            text-align: center;
+        }
+
+        /* لۆگۆی خڕ لەگەڵ بازنەی جووڵاوی خولانەوە */
+        .logo-orbit-wrap {
+            position: relative;
+            width: 156px;
+            height: 156px;
+            margin: 0 auto 20px;
+            display: grid;
+            place-items: center;
+        }
+
+        .orbit-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: conic-gradient(
+                from 0deg,
+                var(--mint),
+                var(--blue),
+                rgba(94, 242, 198, 0.12),
+                var(--mint)
+            );
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+            animation: spinRing 7s linear infinite;
+            box-shadow: 0 0 26px rgba(94, 242, 198, 0.25);
+        }
+
+        .orbit-pulse {
+            position: absolute;
+            inset: -8px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(94, 242, 198, 0.35);
+            animation: pulseRing 2.8s ease-out infinite;
+        }
+
+        @keyframes spinRing {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            100% { transform: scale(1.14); opacity: 0; }
+        }
+
+        .logo-circle {
+            width: 136px;
+            height: 136px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #ffffff;
+            border: 3px solid rgba(255, 255, 255, 0.9);
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+        }
+
+        .logo-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--mint);
+            background: rgba(94, 242, 198, 0.12);
+            border: 1px solid rgba(94, 242, 198, 0.3);
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-family: 'Inter', 'Noto Naskh Arabic', sans-serif;
+            font-size: clamp(24px, 6vw, 31px);
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+
+        .specialty {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 22px;
+        }
+
+        .links {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .btn-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-decoration: none;
+            color: var(--text-main);
+            padding: 14px 18px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-weight: 600;
+            transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+        }
+
+        .btn-link:hover {
+            transform: translateY(-2px);
+            background: rgba(94, 242, 198, 0.1);
+            border-color: var(--mint);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--blue), #1ea896);
+            border: none;
+            color: #ffffff;
+        }
+
+        .info-box {
+            text-align: right;
+            padding: 16px 18px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 14px;
+            line-height: 1.85;
+            color: var(--text-muted);
+        }
+
+        .info-box strong {
+            color: var(--text-main);
+        }
+
+        footer {
+            margin-top: 18px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-blob blob-1"></div>
+    <div class="ambient-blob blob-2"></div>
+    <canvas id="flowCanvas"></canvas>
+
+    <div class="container">
+        <main class="card">
+            <div class="logo-orbit-wrap">
+                <div class="orbit-pulse"></div>
+                <div class="orbit-ring"></div>
+                <div class="logo-circle">
+                    <img
+                        id="clinicLogo"
+                        src="https://i.ibb.co/chTrXDbN/image.jpg"
+                        alt="Kozhin Recovery Clinic Logo"
+                        onerror="this.src='https://ibb.co/chTrXDbN';"
+                    >
+                </div>
+            </div>
+
+            <div class="badge">Physiotherapy Specialist</div>
+            <h1>Kozhin Recovery Clinic</h1>
+            <p class="specialty">کلینیکی چارەسەری سروشتی و چاکبوونەوەی کۆژین</p>
+
+            <div class="links">
+                <a class="btn-link btn-primary" href="tel:07728566000">
+                    <span>پەیوەندی ڕاستەوخۆ (0772 856 6000)</span>
+                    <span>📞</span>
+                </a>
+
+                <a class="btn-link" href="https://www.instagram.com/recovery_clinic11?dmpr=MWhueXVoMmoxang5dg==" target="_blank" rel="noopener noreferrer">
+                    <span>ئینستاگرام — recovery_clinic11</span>
+                    <span>📸</span>
+                </a>
+
+                <a class="btn-link" href="https://www.tiktok.com/@recovery.clinic6?_r=1&_t=ZS-9CX1b2v6dlg" target="_blank" rel="noopener noreferrer">
+                    <span>تیکتۆک — @recovery.clinic6</span>
+                    <span>🎵</span>
+                </a>
+            </div>
+
+            <div class="info-box">
+                <div><strong>ناونیشان:</strong> سلێمانی — شەقامی ٦٠ مەتری خوار بەڕگەر کینگ، تەنیشت مزگەوتی نائله خان، بەرامبەر جووت سایدی تووی مەلیک</div>
+                <div><strong>مۆبایل:</strong> <span dir="ltr">0772 856 6000</span></div>
+            </div>
+
+            <footer>Kozhin Recovery Clinic • Sulaymaniyah</footer>
+        </main>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("flowCanvas");
+        const ctx = canvas.getContext("2d");
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resize);
+        resize();
+
+        // تەنۆلکە و هێڵی جووڵاو بەرەو خوارەوە
+        const streaks = Array.from({ length: 28 }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            len: Math.random() * 70 + 35,
+            speed: Math.random() * 1.3 + 0.65,
+            alpha: Math.random() * 0.22 + 0.06,
+            mint: Math.random() > 0.45
+        }));
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (const s of streaks) {
+                s.y += s.speed;
+                if (s.y - s.len > canvas.height) {
+                    s.y = -s.len;
+                    s.x = Math.random() * canvas.width;
+                }
+
+                const grad = ctx.createLinearGradient(s.x, s.y - s.len, s.x, s.y);
+                const color = s.mint ? "94, 242, 198" : "59, 125, 216";
+                grad.addColorStop(0, `rgba(${color}, 0)`);
+                grad.addColorStop(1, `rgba(${color}, ${s.alpha})`);
+
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(s.x, s.y - s.len);
+                ctx.lineTo(s.x, s.y);
+                ctx.stroke();
+            }
+
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+</html>
