@@ -1,1 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Human Osteology Atlas — University Anatomy</title>
+  <style>
+    :root {
+      --bg: #070d16;
+      --panel: rgba(12, 22, 36, 0.86);
+      --border: rgba(125, 211, 252, 0.22);
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --text: #e6f1ff;
+      --muted: #93adc9;
+    }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, #13263f 0%, var(--bg) 72%);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      touch-action: none;
+    }
+
+    #canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    #canvas:active { cursor: grabbing; }
+
+    .topbar {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .brand, .controls {
+      pointer-events: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand h1 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .brand p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+    button:hover, button.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    #hoverTooltip {
+      position: fixed;
+      z-index: 20;
+      pointer-events: none;
+      display: none;
+      background: rgba(7, 15, 26, 0.94);
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+    }
+
+    .inspector {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      width: min(370px, calc(100vw - 28px));
+      max-height: 62vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      border-radius: 18px;
+      padding: 16px;
+      z-index: 15;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.6);
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .inspector h2 {
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .latin {
+      font-size: 12px;
+      color: var(--muted);
+      font-style: italic;
+      margin-bottom: 12px;
+    }
+
+    .section {
+      margin-bottom: 11px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .section h3 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .section p, .section li {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .section ul {
+      padding-left: 18px;
+    }
+
+    .hint {
+      position: fixed;
+      left: 14px;
+      bottom: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      z-index: 10;
+    }
+
+    @media (max-width: 720px) {
+      .hint { display: none; }
+      .topbar { flex-direction: column; align-items: stretch; }
+      .controls { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <h1>3D Human Osteology Atlas</h1>
+      <p>University Anatomy • 360° Interactive Skeletal Model</p>
+    </div>
+    <div class="controls">
+      <button id="btnReset" type="button">Reset View</button>
+      <button id="btnAuto" type="button">Auto-Rotate</button>
+      <button id="btnLabels" type="button" class="active">Callouts</button>
+      <button id="btnAxial" type="button">Axial</button>
+      <button id="btnAppendicular" type="button">Appendicular</button>
+    </div>
+  </div>
+
+  <canvas id="canvas"></canvas>
+  <div id="hoverTooltip"></div>
+
+  <aside class="inspector" id="inspector">
+    <span class="tag" id="boneDivision">Axial Skeleton</span>
+    <h2 id="boneName">Cranium (Skull)</h2>
+    <div class="latin" id="boneLatin">Neurocranium &amp; Viscerocranium</div>
+
+    <div class="section">
+      <h3>Overview</h3>
+      <p id="boneOverview">Click any bone on the 3D skeleton to zoom in and inspect university-level osteology notes.</p>
+    </div>
+
+    <div class="section">
+      <h3>Key Landmarks</h3>
+      <ul id="boneLandmarks"></ul>
+    </div>
+
+    <div class="section">
+      <h3>Articulations</h3>
+      <p id="boneArticulations"></p>
+    </div>
+
+    <div class="section">
+      <h3>Clinical Correlation</h3>
+      <p id="boneClinical"></p>
+    </div>
+  </aside>
+
+  <div class="hint">
+    Drag: 360° Orbit • Scroll/Pinch: Zoom • Hover: Identify • Click: Focus &amp; Inspect
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const BONE_DATA = {
+      cranium: {
+        name: 'Cranium (Skull)',
+        latin: 'Ossa cranii',
+        division: 'Axial',
+        focus: [0, 1.66, 0],
+        overview: 'Protects the brain and houses sensory organs; divided into the neurocranium (8 bones) and viscerocranium (14 facial bones).',
+        landmarks: ['Frontal & parietal eminences', 'External occipital protuberance', 'Pterion (clinical weak point)', 'Orbital & nasal apertures'],
+        articulations: 'Atlanto-occipital joint with C1 atlas; temporomandibular joint with mandible.',
+        clinical: 'Pterion fractures can lacerate the anterior branch of the middle meningeal artery, causing epidural hematoma.'
+      },
+      mandible: {
+        name: 'Mandible',
+        latin: 'Mandibula',
+        division: 'Axial',
+        focus: [0, 1.54, 0.08],
+        overview: 'Largest and strongest facial bone; the only movable bone of the skull.',
+        landmarks: ['Mental protuberance', 'Body & ramus', 'Coronoid & condylar processes', 'Mandibular foramen'],
+        articulations: 'Temporomandibular joint (TMJ) with the temporal bone.',
+        clinical: 'Inferior alveolar nerve block targets the mandibular foramen; condylar neck fractures are common.'
+      },
+      cervical: {
+        name: 'Cervical Vertebrae',
+        latin: 'Vertebrae cervicales (C1–C7)',
+        division: 'Axial',
+        focus: [0, 1.44, -0.02],
+        overview: 'Seven smallest vertebrae featuring transverse foramina for the vertebral arteries.',
+        landmarks: ['Atlas (C1) ring without body', 'Axis (C2) dens/odontoid process', 'Bifid spinous processes (C3–C6)', 'Vertebra prominens (C7)'],
+        articulations: 'Occiput above, thoracic spine below, facet joints.',
+        clinical: 'Whiplash hyperextension/flexion injuries; dens fractures risk spinal cord compression.'
+      },
+      thoracic_spine: {
+        name: 'Thoracic Vertebrae',
+        latin: 'Vertebrae thoracicae (T1–T12)',
+        division: 'Axial',
+        focus: [0, 1.18, -0.05],
+        overview: 'Twelve vertebrae supporting the rib cage with costal facets on bodies and transverse processes.',
+        landmarks: ['Superior & inferior costal facets', 'Long inferiorly sloped spinous processes', 'Heart-shaped vertebral bodies'],
+        articulations: 'Rib heads and tubercles via costovertebral and costotransverse joints.',
+        clinical: 'Kyphosis accentuation and osteoporotic wedge compression fractures.'
+      },
+      sternum: {
+        name: 'Sternum',
+        latin: 'Sternum',
+        division: 'Axial',
+        focus: [0, 1.22, 0.11],
+        overview: 'Flat midline bone forming the anterior thoracic wall; composed of manubrium, body, and xiphoid process.',
+        landmarks: ['Jugular (suprasternal) notch', 'Sternal angle of Louis (T4/T5, 2nd rib)', 'Xiphoid process'],
+        articulations: 'Clavicles (sternoclavicular joint) and costal cartilages of ribs 1–7.',
+        clinical: 'Landmarks guide CPR hand placement and auscultation sites.'
+      },
+      ribs: {
+        name: 'Rib Cage',
+        latin: 'Costae (1–12)',
+        division: 'Axial',
+        focus: [0, 1.20, 0.02],
+        overview: 'Twelve pairs of curved bones protecting the heart, lungs, and great vessels.',
+        landmarks: ['True ribs (1–7)', 'False ribs (8–10)', 'Floating ribs (11–12)', 'Subcostal groove'],
+        articulations: 'Thoracic vertebrae posteriorly; sternum (directly or indirectly) anteriorly.',
+        clinical: 'Ribs 4–9 fracture most often; flail chest impairs ventilation.'
+      },
+      lumbar: {
+        name: 'Lumbar Vertebrae',
+        latin: 'Vertebrae lumbales (L1–L5)',
+        division: 'Axial',
+        focus: [0, 0.94, -0.04],
+        overview: 'Five massive vertebrae adapted for weight-bearing with thick kidney-shaped bodies.',
+        landmarks: ['Hatchet-shaped spinous processes', 'Mamillary processes', 'Wide intervertebral discs'],
+        articulations: 'T12 superiorly and sacrum inferiorly (lumbosacral angle).',
+        clinical: 'Herniated nucleus pulposus most commonly compresses L4/L5 or L5/S1 roots.'
+      },
+      pelvis: {
+        name: 'Pelvic Girdle & Sacrum',
+        latin: 'Cingulum pelvicum & Os sacrum',
+        division: 'Axial',
+        focus: [0, 0.80, 0],
+        overview: 'Transfers axial weight to the lower limbs; formed by fused ilium, ischium, pubis (hip bones), sacrum, and coccyx.',
+        landmarks: ['Iliac crest & ASIS', 'Acetabulum', 'Pubic symphysis', 'Sciatic notches'],
+        articulations: 'L5 vertebra, sacroiliac joints, pubic symphysis, and femoral heads.',
+        clinical: 'Pelvic ring fractures carry high hemorrhage risk; obstetric pelvimetry evaluates inlet dimensions.'
+      },
+      clavicle: {
+        name: 'Clavicle',
+        latin: 'Clavicula',
+        division: 'Appendicular',
+        focus: [0.14, 1.38, 0.07],
+        overview: 'S-shaped long bone acting as a strut to hold the upper limb laterally.',
+        landmarks: ['Sternal end (rounded)', 'Acromial end (flattened)', 'Conoid tubercle'],
+        articulations: 'Sternoclavicular joint medially; acromioclavicular (AC) joint laterally.',
+        clinical: 'Most commonly fractured bone in children; middle third is weakest.'
+      },
+      scapula: {
+        name: 'Scapula',
+        latin: 'Scapula',
+        division: 'Appendicular',
+        focus: [-0.18, 1.25, -0.11],
+        overview: 'Flat triangular bone on the posterolateral thorax anchoring rotator cuff muscles.',
+        landmarks: ['Spine & acromion', 'Coracoid process', 'Glenoid cavity', 'Supraspinous & infraspinous fossae'],
+        articulations: 'Humerus (glenohumeral joint) and clavicle (AC joint).',
+        clinical: 'Winging of the scapula indicates long thoracic nerve (serratus anterior) palsy.'
+      },
+      humerus: {
+        name: 'Humerus',
+        latin: 'Humerus',
+        division: 'Appendicular',
+        focus: [0.29, 1.16, 0],
+        overview: 'Long bone of the arm connecting the shoulder to the forearm.',
+        landmarks: ['Head & anatomical neck', 'Greater & lesser tubercles', 'Deltoid tuberosity', 'Capitulum, trochlea & epicondyles'],
+        articulations: 'Glenoid cavity proximally; radius and ulna distally.',
+        clinical: 'Mid-shaft fracture risks radial nerve injury; surgical neck risks axillary nerve.'
+      },
+      radius: {
+        name: 'Radius',
+        latin: 'Radius',
+        division: 'Appendicular',
+        focus: [0.36, 0.90, 0.04],
+        overview: 'Lateral (thumb-side) bone of the forearm in anatomical position; pivots around the ulna.',
+        landmarks: ['Discoid head', 'Radial tuberosity', 'Styloid process', 'Distal carpal articular surface'],
+        articulations: 'Capitulum of humerus, ulna (radioulnar joints), scaphoid & lunate.',
+        clinical: 'Colles fracture affects the distal radius after falling on an outstretched hand.'
+      },
+      ulna: {
+        name: 'Ulna',
+        latin: 'Ulna',
+        division: 'Appendicular',
+        focus: [0.33, 0.90, -0.02],
+        overview: 'Medial (pinky-side) stabilizing bone of the forearm.',
+        landmarks: ['Olecranon', 'Coronoid process', 'Trochlear notch', 'Ulnar head & styloid process'],
+        articulations: 'Trochlea of humerus (hinge elbow joint) and radius.',
+        clinical: 'Olecranon bursitis and Monteggia fracture-dislocations.'
+      },
+      hand: {
+        name: 'Carpals, Metacarpals & Phalanges',
+        latin: 'Ossa manus',
+        division: 'Appendicular',
+        focus: [0.39, 0.68, 0.03],
+        overview: '27 bones per hand providing precision grip and fine dexterity.',
+        landmarks: ['8 carpals (scaphoid, lunate, etc.)', '5 metacarpals (I–V)', '14 phalanges (proximal, middle, distal)'],
+        articulations: 'Radiocarpal, intercarpal, carpometacarpal, MCP, and IP joints.',
+        clinical: 'Scaphoid fracture causes anatomical snuffbox tenderness and risk of avascular necrosis.'
+      },
+      femur: {
+        name: 'Femur',
+        latin: 'Femur',
+        division: 'Appendicular',
+        focus: [0.14, 0.54, 0],
+        overview: 'Longest, heaviest, and strongest bone in the human body.',
+        landmarks: ['Head & fovea capitis', 'Greater & lesser trochanters', 'Linea aspera', 'Medial & lateral condyles'],
+        articulations: 'Acetabulum proximally; tibia and patella distally.',
+        clinical: 'Femoral neck fractures can disrupt medial circumflex artery supply to the head.'
+      },
+      patella: {
+        name: 'Patella',
+        latin: 'Patella',
+        division: 'Appendicular',
+        focus: [0.14, 0.36, 0.07],
+        overview: 'Largest sesamoid bone embedded in the quadriceps tendon.',
+        landmarks: ['Base (superior)', 'Apex (inferior)', 'Posterior facet articular surface'],
+        articulations: 'Patellofemoral groove of the femur.',
+        clinical: 'Lateral patellar dislocation and chondromalacia patellae.'
+      },
+      tibia: {
+        name: 'Tibia',
+        latin: 'Tibia',
+        division: 'Appendicular',
+        focus: [0.14, 0.18, 0],
+        overview: 'Primary weight-bearing medial bone of the leg.',
+        landmarks: ['Tibial plateau & condyles', 'Tibial tuberosity', 'Anterior border (shin)', 'Medial malleolus'],
+        articulations: 'Femur proximally, fibula laterally, talus distally.',
+        clinical: 'Anterior crest is subcutaneous and prone to open fractures.'
+      },
+      fibula: {
+        name: 'Fibula',
+        latin: 'Fibula',
+        division: 'Appendicular',
+        focus: [0.21, 0.18, -0.02],
+        overview: 'Slender lateral leg bone serving primarily for muscle attachment and ankle stability.',
+        landmarks: ['Head & neck', 'Shaft', 'Lateral malleolus'],
+        articulations: 'Proximal and distal tibiofibular joints; talus laterally.',
+        clinical: 'Fibular neck fracture risks common fibular (peroneal) nerve palsy (foot drop).'
+      },
+      foot: {
+        name: 'Tarsals, Metatarsals & Phalanges',
+        latin: 'Ossa pedis',
+        division: 'Appendicular',
+        focus: [0.15, 0.02, 0.05],
+        overview: '26 bones per foot structured into longitudinal and transverse arches for shock absorption.',
+        landmarks: ['Talus & calcaneus', 'Navicular, cuboid & cuneiforms', '5 metatarsals & 14 phalanges'],
+        articulations: 'Tibia/fibula (talocrural ankle joint), subtalar, midfoot, and MTP joints.',
+        clinical: 'Calcaneal fractures follow falls from height; Jones fracture involves base of 5th metatarsal.'
+      }
+    };
+
+    const canvas = document.getElementById('canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.05, 40);
+    camera.position.set(0, 1.05, 3.35);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.target.set(0, 0.95, 0);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 0.65;
+    controls.maxDistance = 6.5;
+    controls.update();
+
+    // Lighting
+    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.15));
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.1);
+    keyLight.position.set(2.5, 4.2, 3.2);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.95);
+    rimLight.position.set(-3.2, 2.0, -2.5);
+    scene.add(rimLight);
+
+    // Subtle medical floor grid
+    const floor = new THREE.Mesh(
+      new THREE.CircleGeometry(1.15, 64),
+      new THREE.MeshStandardMaterial({
+        color: 0x0f1f35,
+        roughness: 0.85,
+        metalness: 0.1,
+        transparent: true,
+        opacity: 0.65
+      })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.02;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const grid = new THREE.PolarGridHelper(1.1, 8, 4, 64, 0x38bdf8, 0x1e3a5f);
+    grid.position.y = -0.015;
+    scene.add(grid);
+
+    // Materials
+    const boneMatBase = () => new THREE.MeshStandardMaterial({
+      color: 0xe8dec8,
+      roughness: 0.58,
+      metalness: 0.04
+    });
+
+    const skeletonGroup = new THREE.Group();
+    scene.add(skeletonGroup);
+
+    const boneGroups = {};
+    const interactiveMeshes = [];
+
+    function registerBone(key, group) {
+      boneGroups[key] = group;
+      group.userData.boneKey = key;
+      group.traverse((obj) => {
+        if (obj.isMesh) {
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+          obj.userData.boneKey = key;
+          obj.userData.baseColor = obj.material.color.clone();
+          interactiveMeshes.push(obj);
+        }
+      });
+      skeletonGroup.add(group);
+    }
+
+    function addCapsuleBetween(parent, a, b, rTop, rBot, mat) {
+      const va = new THREE.Vector3(...a);
+      const vb = new THREE.Vector3(...b);
+      const dir = new THREE.Vector3().subVectors(vb, va);
+      const len = dir.length();
+      const geo = new THREE.CylinderGeometry(rTop, rBot, len, 14);
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.copy(va).add(vb).multiplyScalar(0.5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      parent.add(mesh);
+      return mesh;
+    }
+
+    // 1. Cranium
+    const cranium = new THREE.Group();
+    const craniumGeo = new THREE.SphereGeometry(0.118, 28, 24);
+    craniumGeo.scale(0.88, 1.06, 1.15);
+    const craniumMesh = new THREE.Mesh(craniumGeo, boneMatBase());
+    craniumMesh.position.set(0, 1.67, -0.01);
+    cranium.add(craniumMesh);
+
+    const faceGeo = new THREE.BoxGeometry(0.12, 0.09, 0.09);
+    const faceMesh = new THREE.Mesh(faceGeo, boneMatBase());
+    faceMesh.position.set(0, 1.61, 0.075);
+    cranium.add(faceMesh);
+    registerBone('cranium', cranium);
+
+    // 2. Mandible
+    const mandible = new THREE.Group();
+    const jawGeo = new THREE.TorusGeometry(0.068, 0.017, 10, 20, Math.PI);
+    const jawMesh = new THREE.Mesh(jawGeo, boneMatBase());
+    jawMesh.rotation.x = Math.PI / 2;
+    jawMesh.rotation.z = Math.PI;
+    jawMesh.position.set(0, 1.54, 0.045);
+    mandible.add(jawMesh);
+    [-0.065, 0.065].forEach((x) => addCapsuleBetween(mandible, [x, 1.54, 0.045], [x * 0.92, 1.61, 0.015], 0.016, 0.018, boneMatBase()));
+    registerBone('mandible', mandible);
+
+    // 3. Spine (Cervical, Thoracic, Lumbar)
+    const cervical = new THREE.Group();
+    const thoracicSpine = new THREE.Group();
+    const lumbar = new THREE.Group();
+
+    for (let i = 0; i < 7; i++) {
+      const y = 1.50 - i * 0.021;
+      const v = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.027, 0.016, 12), boneMatBase());
+      v.position.set(0, y, -0.025);
+      cervical.add(v);
+    }
+    registerBone('cervical', cervical);
+
+    for (let i = 0; i < 12; i++) {
+      const y = 1.35 - i * 0.027;
+      const z = -0.03 - Math.sin((i / 11) * Math.PI) * 0.035;
+      const v = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.038, 0.021, 14), boneMatBase());
+      v.position.set(0, y, z);
+      thoracicSpine.add(v);
+    }
+    registerBone('thoracic_spine', thoracicSpine);
+
+    for (let i = 0; i < 5; i++) {
+      const y = 1.02 - i * 0.034;
+      const z = -0.045 + (i / 4) * 0.02;
+      const v = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.048, 0.027, 14), boneMatBase());
+      v.position.set(0, y, z);
+      lumbar.add(v);
+    }
+    registerBone('lumbar', lumbar);
+
+    // 4. Sternum
+    const sternum = new THREE.Group();
+    const manubrium = new THREE.Mesh(new THREE.BoxGeometry(0.068, 0.055, 0.02), boneMatBase());
+    manubrium.position.set(0, 1.32, 0.095);
+    manubrium.rotation.x = -0.22;
+    sternum.add(manubrium);
+
+    const bodySternum = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.145, 0.018), boneMatBase());
+    bodySternum.position.set(0, 1.21, 0.112);
+    sternum.add(bodySternum);
+    registerBone('sternum', sternum);
+
+    // 5. Ribs
+    const ribs = new THREE.Group();
+    for (let i = 0; i < 10; i++) {
+      const t = i / 9;
+      const y = 1.33 - t * 0.25;
+      const rx = 0.09 + Math.sin(t * Math.PI * 0.85) * 0.078;
+      const rz = 0.08 + Math.sin(t * Math.PI * 0.85) * 0.042;
+      const arc = i < 7 ? Math.PI * 1.12 : Math.PI * 0.72;
+      const ribGeo = new THREE.TorusGeometry(1, 0.0085, 8, 24, arc);
+      ribGeo.scale(rx, rz, 1);
+      const rib = new THREE.Mesh(ribGeo, boneMatBase());
+      rib.rotation.x = Math.PI / 2;
+      rib.rotation.z = -arc / 2;
+      rib.position.set(0, y, -0.025);
+      ribs.add(rib);
+    }
+    registerBone('ribs', ribs);
+
+    // 6. Pelvis & Sacrum
+    const pelvis = new THREE.Group();
+    const sacrum = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.14, 6), boneMatBase());
+    sacrum.rotation.x = Math.PI;
+    sacrum.position.set(0, 0.82, -0.045);
+    pelvis.add(sacrum);
+
+    [-1, 1].forEach((side) => {
+      const iliumGeo = new THREE.TorusGeometry(0.105, 0.024, 10, 20, Math.PI * 0.85);
+      const ilium = new THREE.Mesh(iliumGeo, boneMatBase());
+      ilium.position.set(side * 0.105, 0.85, -0.01);
+      ilium.rotation.y = side * 0.45;
+      ilium.rotation.z = side > 0 ? 0.35 : Math.PI - 0.35;
+      pelvis.add(ilium);
+
+      addCapsuleBetween(pelvis, [side * 0.12, 0.79, 0.01], [side * 0.05, 0.71, 0.06], 0.02, 0.016, boneMatBase());
+    });
+    const pubisBar = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.032, 0.025), boneMatBase());
+    pubisBar.position.set(0, 0.71, 0.062);
+    pelvis.add(pubisBar);
+    registerBone('pelvis', pelvis);
+
+    // 7. Appendicular — Left & Right Limbs
+    [-1, 1].forEach((side) => {
+      // Clavicle
+      const clav = new THREE.Group();
+      addCapsuleBetween(clav, [side * 0.035, 1.35, 0.09], [side * 0.21, 1.39, 0.01], 0.013, 0.015, boneMatBase());
+      registerBone('clavicle', clav);
+
+      // Scapula
+      const scap = new THREE.Group();
+      const scapMesh = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.16, 0.015), boneMatBase());
+      scapMesh.position.set(side * 0.165, 1.26, -0.095);
+      scapMesh.rotation.y = side * -0.35;
+      scap.add(scapMesh);
+      registerBone('scapula', scap);
+
+      // Humerus
+      const hum = new THREE.Group();
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.033, 14, 14), boneMatBase());
+      head.position.set(side * 0.225, 1.35, 0);
+      hum.add(head);
+      addCapsuleBetween(hum, [side * 0.225, 1.35, 0], [side * 0.30, 1.03, -0.01], 0.022, 0.025, boneMatBase());
+      registerBone('humerus', hum);
+
+      // Radius & Ulna
+      const rad = new THREE.Group();
+      const uln = new THREE.Group();
+      addCapsuleBetween(rad, [side * 0.30, 1.03, 0.015], [side * 0.365, 0.76, 0.04], 0.013, 0.017, boneMatBase());
+      addCapsuleBetween(uln, [side * 0.30, 1.03, -0.025], [side * 0.34, 0.76, -0.01], 0.018, 0.012, boneMatBase());
+      registerBone('radius', rad);
+      registerBone('ulna', uln);
+
+      // Hand
+      const hand = new THREE.Group();
+      const palm = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.085, 0.018), boneMatBase());
+      palm.position.set(side * 0.365, 0.70, 0.02);
+      hand.add(palm);
+      for (let f = 0; f < 4; f++) {
+        addCapsuleBetween(
+          hand,
+          [side * (0.35 + f * 0.012), 0.66, 0.02],
+          [side * (0.355 + f * 0.015), 0.57, 0.025],
+          0.007,
+          0.009,
+          boneMatBase()
+        );
+      }
+      registerBone('hand', hand);
+
+      // Femur
+      const fem = new THREE.Group();
+      const fHead = new THREE.Mesh(new THREE.SphereGeometry(0.036, 14, 14), boneMatBase());
+      fHead.position.set(side * 0.085, 0.76, 0.005);
+      fem.add(fHead);
+      addCapsuleBetween(fem, [side * 0.085, 0.76, 0.005], [side * 0.125, 0.39, 0.01], 0.028, 0.038, boneMatBase());
+      registerBone('femur', fem);
+
+      // Patella
+      const pat = new THREE.Group();
+      const patMesh = new THREE.Mesh(new THREE.SphereGeometry(0.025, 12, 12), boneMatBase());
+      patMesh.scale.set(1.05, 1.15, 0.55);
+      patMesh.position.set(side * 0.125, 0.385, 0.055);
+      pat.add(patMesh);
+      registerBone('patella', pat);
+
+      // Tibia & Fibula
+      const tib = new THREE.Group();
+      const fib = new THREE.Group();
+      addCapsuleBetween(tib, [side * 0.125, 0.37, 0.01], [side * 0.125, 0.06, 0.005], 0.036, 0.024, boneMatBase());
+      addCapsuleBetween(fib, [side * 0.165, 0.35, -0.01], [side * 0.16, 0.05, -0.005], 0.011, 0.012, boneMatBase());
+      registerBone('tibia', tib);
+      registerBone('fibula', fib);
+
+      // Foot
+      const foot = new THREE.Group();
+      const footMesh = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.045, 0.19), boneMatBase());
+      footMesh.position.set(side * 0.135, 0.025, 0.055);
+      foot.add(footMesh);
+      registerBone('foot', foot);
+    });
+
+    // Raycasting & interaction
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const tooltip = document.getElementById('hoverTooltip');
+
+    let hoveredKey = null;
+    let selectedKey = 'cranium';
+    let autoRotate = false;
+    let showLabels = true;
+    let cameraGoal = null;
+    let targetGoal = null;
+
+    function applyHighlight() {
+      interactiveMeshes.forEach((mesh) => {
+        const key = mesh.userData.boneKey;
+        const isSelected = key === selectedKey;
+        const isHovered = key === hoveredKey;
+        mesh.material.emissive.setHex(isSelected ? 0x0ea5e9 : isHovered ? 0x38bdf8 : 0x000000);
+        mesh.material.emissiveIntensity = isSelected ? 0.36 : isHovered ? 0.22 : 0;
+      });
+    }
+
+    function selectBone(key, zoomIn = true) {
+      const data = BONE_DATA[key];
+      if (!data) return;
+      selectedKey = key;
+      applyHighlight();
+
+      document.getElementById('boneDivision').textContent = `${data.division} Skeleton`;
+      document.getElementById('boneName').textContent = data.name;
+      document.getElementById('boneLatin').textContent = data.latin;
+      document.getElementById('boneOverview').textContent = data.overview;
+      document.getElementById('boneArticulations').textContent = data.articulations;
+      document.getElementById('boneClinical').textContent = data.clinical;
+
+      const ul = document.getElementById('boneLandmarks');
+      ul.innerHTML = '';
+      data.landmarks.forEach((item) => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        ul.appendChild(li);
+      });
+
+      if (zoomIn) {
+        const [fx, fy, fz] = data.focus;
+        targetGoal = new THREE.Vector3(fx, fy, fz);
+        const dir = camera.position.clone().sub(controls.target).normalize();
+        cameraGoal = targetGoal.clone().addScaledVector(dir, 0.92);
+      }
+    }
+
+    function updatePointer(e) {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    }
+
+    canvas.addEventListener('pointermove', (e) => {
+      updatePointer(e);
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(interactiveMeshes, false);
+
+      if (hits.length > 0) {
+        const key = hits[0].object.userData.boneKey;
+        hoveredKey = key;
+        applyHighlight();
+        if (showLabels) {
+          tooltip.style.display = 'block';
+          tooltip.style.left = `${e.clientX + 14}px`;
+          tooltip.style.top = `${e.clientY + 14}px`;
+          tooltip.textContent = BONE_DATA[key].name;
+        }
+      } else {
+        hoveredKey = null;
+        applyHighlight();
+        tooltip.style.display = 'none';
+      }
+    });
+
+    let downPos = { x: 0, y: 0 };
+    canvas.addEventListener('pointerdown', (e) => {
+      downPos = { x: e.clientX, y: e.clientY };
+      cameraGoal = null;
+      targetGoal = null;
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+      const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+      if (dist > 6) return;
+      updatePointer(e);
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(interactiveMeshes, false);
+      if (hits.length > 0) {
+        selectBone(hits[0].object.userData.boneKey, true);
+      }
+    });
+
+    // Controls
+    document.getElementById('btnReset').addEventListener('click', () => {
+      targetGoal = new THREE.Vector3(0, 0.95, 0);
+      cameraGoal = new THREE.Vector3(0, 1.05, 3.35);
+    });
+
+    const btnAuto = document.getElementById('btnAuto');
+    btnAuto.addEventListener('click', () => {
+      autoRotate = !autoRotate;
+      btnAuto.classList.toggle('active', autoRotate);
+    });
+
+    const btnLabels = document.getElementById('btnLabels');
+    btnLabels.addEventListener('click', () => {
+      showLabels = !showLabels;
+      btnLabels.classList.toggle('active', showLabels);
+      if (!showLabels) tooltip.style.display = 'none';
+    });
+
+    function setDivisionFilter(division, btnId) {
+      const btn = document.getElementById(btnId);
+      const isActive = btn.classList.contains('active');
+      document.getElementById('btnAxial').classList.remove('active');
+      document.getElementById('btnAppendicular').classList.remove('active');
+
+      const filter = isActive ? null : division;
+      if (!isActive) btn.classList.add('active');
+
+      interactiveMeshes.forEach((mesh) => {
+        const key = mesh.userData.boneKey;
+        const dim = filter && BONE_DATA[key].division !== filter;
+        mesh.material.transparent = dim;
+        mesh.material.opacity = dim ? 0.16 : 1;
+      });
+    }
+
+    document.getElementById('btnAxial').addEventListener('click', () => setDivisionFilter('Axial', 'btnAxial'));
+    document.getElementById('btnAppendicular').addEventListener('click', () => setDivisionFilter('Appendicular', 'btnAppendicular'));
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    selectBone('cranium', false);
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      if (autoRotate) skeletonGroup.rotation.y += 0.005;
+
+      if (cameraGoal && targetGoal) {
+        camera.position.lerp(cameraGoal, 0.08);
+        controls.target.lerp(targetGoal, 0.08);
+        if (camera.position.distanceTo(cameraGoal) < 0.015) {
+          cameraGoal = null;
+          targetGoal = null;
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
