@@ -1,298 +1,512 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Human Osteology Atlas — Clean Interactive</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153d3b">
+  <meta name="description" content="Kozhin Recovery Clinic offers thoughtful physical rehabilitation in Chamchamal, Kurdistan Region, Iraq. Call to discuss your needs.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23173a38'/%3E%3Cpath d='M32 50V14' stroke='%23d5ef91' stroke-width='5'/%3E%3C/svg%3E">
+  <meta property="og:title" content="Kozhin Recovery Clinic">
+  <meta property="og:description" content="A thoughtful path back to everyday movement. Physical rehabilitation in Chamchamal, Kurdistan Region, Iraq.">
+  <meta property="og:type" content="website">
+  <title>Kozhin Recovery Clinic | Physical Rehabilitation in Chamchamal</title>
   <style>
     :root {
-      --bg: #0b1017;
-      --panel: rgba(15, 23, 34, 0.9);
-      --border: rgba(255, 255, 255, 0.14);
-      --accent: #38bdf8;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%; height: 100%; overflow: hidden;
-      background: radial-gradient(circle at 50% 30%, #1d2b3d 0%, var(--bg) 75%);
-      color: var(--text);
-      font-family: Inter, system-ui, sans-serif;
-    }
-    .topbar {
-      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 20;
-      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
-      pointer-events: none;
-    }
-    .bar {
-      pointer-events: auto;
-      background: var(--panel); border: 1px solid var(--border);
-      backdrop-filter: blur(12px); border-radius: 12px; padding: 8px 12px;
-      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-    }
-    .bar h1 { font-size: 13px; font-weight: 700; }
-    button, label.btn {
-      background: rgba(255,255,255,0.06); color: var(--text);
-      border: 1px solid var(--border); border-radius: 8px;
-      padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    button.active, button:hover, label.btn:hover {
-      border-color: var(--accent); background: rgba(56, 189, 248, 0.16);
-    }
-    #glbInput { display: none; }
-
-    /* 3D canvas */
-    #sceneCanvas {
-      position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1;
-      cursor: grab;
-    }
-    #sceneCanvas:active { cursor: grabbing; }
-
-    /* Clean Realistic 2D Atlas Mode (no permanent labels) */
-    #atlasStage {
-      position: fixed; inset: 0; z-index: 2; display: none;
-      align-items: center; justify-content: center; padding: 70px 12px 16px;
-    }
-    #atlasStage.active { display: flex; }
-    .atlas-wrap {
-      position: relative; height: 100%; max-width: 680px; width: 100%;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .atlas-wrap img {
-      max-height: 100%; max-width: 100%; object-fit: contain;
-      border-radius: 14px; user-select: none; -webkit-user-drag: none;
-      background: rgba(255, 255, 255, 0.96);
-      padding: 8px;
-    }
-    .hotspot {
-      position: absolute; transform: translate(-50%, -50%);
-      width: 24px; height: 24px; border-radius: 50%;
-      border: 2px solid #0b1017;
-      background: rgba(56, 189, 248, 0.72);
-      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85);
-      cursor: pointer; transition: 0.15s;
-    }
-    .hotspot:hover, .hotspot.selected {
-      background: #0284c7; transform: translate(-50%, -50%) scale(1.22);
+      color-scheme: light;
+      --ink: #173a38;
+      --ink-soft: #315451;
+      --paper: #f7f6f0;
+      --white: #fffefa;
+      --mint: #dcece4;
+      --sage: #91b6a1;
+      --lime: #d5ef91;
+      --line: #d9e1d9;
+      --muted: #62736d;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: var(--sans);
+      color: var(--ink);
+      background: var(--paper);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
     }
 
-    /* Info card shown ONLY when a bone is clicked */
-    .card {
-      position: fixed; right: 12px; bottom: 12px; z-index: 30;
-      width: min(360px, calc(100vw - 24px));
-      max-height: 52vh; overflow-y: auto;
-      background: var(--panel); border: 1px solid var(--border);
-      backdrop-filter: blur(14px); border-radius: 16px; padding: 14px;
-      display: none;
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; min-width: 320px; }
+    a { color: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    .wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .16em;
+      text-transform: uppercase;
     }
-    .card.open { display: block; }
-    .card-head { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
-    .card h2 { font-size: 18px; }
-    .latin { font-size: 12px; color: var(--muted); font-style: italic; margin: 2px 0 8px; }
-    .card h3 { font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--accent); margin: 9px 0 3px; }
-    .card p, .card li { font-size: 12.5px; line-height: 1.5; }
-    .card ul { padding-left: 16px; }
+    .eyebrow::before { width: 23px; height: 1px; background: currentColor; content: ""; }
+
+    .site-header { position: relative; z-index: 3; background: var(--paper); }
+    .nav {
+      min-height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+      border-bottom: 1px solid rgba(23, 58, 56, .12);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; }
+    .brand-mark {
+      display: grid;
+      width: 37px;
+      height: 37px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--lime);
+    }
+    .brand-copy { display: grid; gap: 2px; }
+    .brand-name { font-family: var(--serif); font-size: 17px; font-weight: 700; letter-spacing: -.025em; }
+    .brand-type { color: var(--muted); font-size: 9px; font-weight: 750; letter-spacing: .15em; text-transform: uppercase; }
+    .nav-links { display: flex; align-items: center; gap: 30px; }
+    .nav-links a:not(.button) { color: var(--ink-soft); font-size: 13px; font-weight: 620; text-decoration: none; }
+    .nav-links a:not(.button):hover { color: #638b6e; }
+    .button {
+      display: inline-flex;
+      min-height: 47px;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 19px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--white);
+      font-size: 12px;
+      font-weight: 750;
+      text-decoration: none;
+      transition: transform .18s ease, background .18s ease;
+    }
+    .button:hover { transform: translateY(-2px); background: #24534e; }
+    .button svg { width: 15px; height: 15px; }
+    .menu-toggle { display: none; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 88px 0 91px;
+      background:
+        radial-gradient(ellipse at 86% 20%, rgba(213, 239, 145, .14), transparent 31%),
+        var(--ink);
+      color: var(--white);
+    }
+    .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 48px; }
+    .hero .eyebrow { color: #c0d8c6; }
+    .hero h1 {
+      max-width: 610px;
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(46px, 6.5vw, 78px);
+      font-weight: 500;
+      letter-spacing: -.055em;
+      line-height: .99;
+    }
+    .hero h1 em { color: var(--lime); font-weight: 400; }
+    .hero-copy {
+      max-width: 440px;
+      margin: 24px 0 30px;
+      color: #d2dfd7;
+      font-size: 15px;
+      line-height: 1.75;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+    .button-lime { background: var(--lime); color: var(--ink); }
+    .button-lime:hover { background: #e2f5af; }
+    .hero-location { display: inline-flex; align-items: center; gap: 8px; color: #d2dfd7; font-size: 12px; }
+    .hero-location svg { width: 15px; height: 15px; color: var(--lime); }
+    .hero-art {
+      position: relative;
+      display: grid;
+      min-height: 370px;
+      place-items: center;
+    }
+    .art-halo {
+      position: absolute;
+      width: min(360px, 76vw);
+      aspect-ratio: 1;
+      border: 1px solid rgba(213, 239, 145, .29);
+      border-radius: 50%;
+      box-shadow: 0 0 0 34px rgba(213, 239, 145, .035), 0 0 0 70px rgba(213, 239, 145, .025);
+    }
+    .art-halo::before, .art-halo::after {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--lime);
+      content: "";
+    }
+    .art-halo::before { top: 16%; right: 12%; }
+    .art-halo::after { bottom: 12%; left: 19%; width: 6px; height: 6px; }
+    .art-panel {
+      position: relative;
+      display: flex;
+      width: min(290px, 70vw);
+      min-height: 290px;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px;
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 145px 145px 30px 30px;
+      background: linear-gradient(155deg, rgba(220,236,228,.18), rgba(220,236,228,.04));
+      box-shadow: 0 25px 80px rgba(3, 21, 20, .25);
+      transform: rotate(4deg);
+    }
+    .art-panel svg { width: 100%; max-height: 195px; }
+    .art-caption { align-self: flex-end; color: #e2ebdf; font-family: var(--serif); font-size: 14px; font-style: italic; }
+    .hero-note {
+      position: absolute;
+      right: -2px;
+      bottom: 34px;
+      padding: 14px 17px;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 14px;
+      background: rgba(15, 44, 42, .83);
+      color: #e4eee6;
+      font-size: 11px;
+      line-height: 1.5;
+      transform: rotate(-3deg);
+    }
+    .hero-note strong { display: block; color: var(--lime); font-size: 12px; }
+
+    .intro { padding: 100px 0 104px; }
+    .intro-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 80px; align-items: start; }
+    .intro h2, .section-heading h2, .contact-copy h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(34px, 4.2vw, 51px);
+      font-weight: 500;
+      letter-spacing: -.045em;
+      line-height: 1.08;
+    }
+    .intro-copy { max-width: 570px; padding-top: 5px; }
+    .intro-copy p { margin: 0 0 18px; color: var(--muted); font-size: 15px; line-height: 1.8; }
+    .intro-copy p:last-child { margin-bottom: 0; }
+
+    .services { padding: 88px 0 98px; background: var(--mint); }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 43px; }
+    .section-heading h2 { max-width: 480px; }
+    .section-heading > p { max-width: 320px; margin: 0 0 5px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 17px; }
+    .service-card {
+      min-height: 244px;
+      padding: 25px 25px 27px;
+      border: 1px solid rgba(23,58,56,.12);
+      border-radius: 18px;
+      background: rgba(255,254,250,.72);
+    }
+    .service-number { display: inline-block; margin-bottom: 31px; color: #6d8e76; font-family: var(--serif); font-size: 14px; font-style: italic; }
+    .service-card h3 { margin: 0 0 11px; font-family: var(--serif); font-size: 23px; font-weight: 500; letter-spacing: -.025em; }
+    .service-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+
+    .approach { padding: 100px 0 105px; }
+    .approach-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 90px; align-items: center; }
+    .approach-visual {
+      position: relative;
+      display: grid;
+      min-height: 340px;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 22px;
+      background: #e5eee4;
+    }
+    .approach-visual::before, .approach-visual::after {
+      position: absolute;
+      width: 230px;
+      height: 230px;
+      border: 1px solid rgba(23,58,56,.22);
+      border-radius: 50%;
+      content: "";
+    }
+    .approach-visual::after { width: 300px; height: 300px; }
+    .step-shape {
+      z-index: 1;
+      display: grid;
+      width: 145px;
+      height: 145px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--lime);
+      font-family: var(--serif);
+      font-size: 43px;
+      font-style: italic;
+    }
+    .visual-label { position: absolute; z-index: 1; bottom: 22px; left: 24px; color: var(--ink-soft); font-size: 10px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+    .approach-copy h2 { margin: 0 0 18px; font-family: var(--serif); font-size: clamp(34px, 4.2vw, 48px); font-weight: 500; letter-spacing: -.045em; line-height: 1.08; }
+    .approach-copy > p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.8; }
+    .principles { display: grid; gap: 18px; margin: 28px 0 0; padding: 0; list-style: none; }
+    .principles li { display: flex; gap: 12px; align-items: baseline; color: var(--ink-soft); font-size: 13px; line-height: 1.5; }
+    .principles li::before { flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%; background: #91b6a1; content: ""; }
+
+    .contact { padding: 82px 0; background: var(--ink); color: var(--white); }
+    .contact-grid { display: grid; grid-template-columns: 1fr .8fr; align-items: center; gap: 70px; }
+    .contact .eyebrow { color: #c0d8c6; }
+    .contact-copy h2 { max-width: 530px; }
+    .contact-copy p:not(.eyebrow) { max-width: 420px; margin: 17px 0 0; color: #d2dfd7; font-size: 13px; line-height: 1.75; }
+    .contact-card { padding: 25px; border: 1px solid rgba(255,255,255,.2); border-radius: 17px; background: rgba(255,255,255,.055); }
+    .contact-row { display: grid; grid-template-columns: 30px 1fr; gap: 13px; align-items: start; padding: 12px 0; }
+    .contact-row + .contact-row { border-top: 1px solid rgba(255,255,255,.13); }
+    .contact-icon { display: grid; width: 29px; height: 29px; place-items: center; border-radius: 50%; background: rgba(213,239,145,.13); color: var(--lime); }
+    .contact-icon svg { width: 14px; height: 14px; }
+    .contact-label { display: block; margin-bottom: 5px; color: #bdd0c2; font-size: 10px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    .contact-value { color: var(--white); font-size: 13px; line-height: 1.6; text-decoration: none; }
+    .contact-value:hover { color: var(--lime); }
+    .contact-card .button { margin-top: 15px; width: 100%; }
+
+    .footer { padding: 23px 0; background: #102f2d; color: #c2d0c6; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 24px; align-items: center; }
+    .footer p { margin: 0; font-size: 10px; line-height: 1.6; }
+    .footer a { color: inherit; font-size: 10px; text-decoration: none; }
+    .footer a:hover { color: var(--lime); }
+
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 36px, 560px); }
+      .nav { min-height: 72px; }
+      .menu-toggle {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        background: transparent;
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .menu-toggle svg { width: 19px; height: 19px; }
+      .nav-links {
+        position: absolute;
+        top: calc(100% - 1px);
+        right: 0;
+        left: 0;
+        display: none;
+        align-items: stretch;
+        gap: 0;
+        padding: 9px 18px 18px;
+        border-bottom: 1px solid var(--line);
+        background: var(--paper);
+      }
+      .nav-links.open { display: grid; }
+      .nav-links a:not(.button) { padding: 13px 3px; border-bottom: 1px solid var(--line); }
+      .nav-links .button { margin-top: 14px; }
+      .hero { padding: 65px 0 49px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 17px; }
+      .hero h1 { font-size: clamp(48px, 13vw, 69px); }
+      .hero-copy { margin: 19px 0 24px; font-size: 14px; }
+      .hero-art { min-height: 300px; margin-top: 6px; }
+      .art-halo { width: 265px; }
+      .art-panel { width: 220px; min-height: 225px; padding: 17px; }
+      .art-panel svg { max-height: 145px; }
+      .hero-note { right: 0; bottom: 24px; font-size: 10px; }
+      .intro, .approach { padding: 69px 0; }
+      .intro-grid, .approach-grid { grid-template-columns: 1fr; gap: 27px; }
+      .intro h2, .section-heading h2, .contact-copy h2, .approach-copy h2 { font-size: 38px; }
+      .intro-copy p { font-size: 14px; }
+      .services { padding: 68px 0; }
+      .section-heading { display: block; margin-bottom: 28px; }
+      .section-heading > p { margin-top: 14px; }
+      .service-grid { grid-template-columns: 1fr; gap: 12px; }
+      .service-card { min-height: auto; padding: 21px; }
+      .service-number { margin-bottom: 18px; }
+      .approach-grid { gap: 33px; }
+      .approach-visual { min-height: 285px; }
+      .contact { padding: 68px 0; }
+      .contact-grid { grid-template-columns: 1fr; gap: 28px; }
+      .footer-inner { align-items: flex-start; flex-direction: column; gap: 7px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div class="bar"><h1>Human Osteology Atlas</h1></div>
-    <div class="bar">
-      <button id="btnModeAtlas" class="active" type="button">Realistic Atlas</button>
-      <button id="btnMode3D" type="button">3D Orbit</button>
-      <button id="btnSpin" type="button">360° Spin</button>
-      <button id="btnReset" type="button">Reset</button>
-      <label class="btn" for="glbInput">Load .GLB</label>
-      <input id="glbInput" type="file" accept=".glb,.gltf" />
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="#home" aria-label="Kozhin Recovery Clinic home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 19V5m0 7c-3.1 0-5.3-1.6-6.5-4.8 3.1-.1 5.3 1.5 6.5 4.8Zm0 3.3c2.8 0 4.9-1.4 6.2-4.3-3-.1-5 1.3-6.2 4.3Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name">Kozhin Recovery</span>
+          <span class="brand-type">Physical rehabilitation</span>
+        </span>
+      </a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+      <nav class="nav-links" id="primary-navigation" aria-label="Primary navigation">
+        <a href="#about">About</a>
+        <a href="#care">Our approach</a>
+        <a href="#contact">Visit us</a>
+        <a class="button" href="tel:+9647728566000">
+          Call the clinic
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.1 3.8 9.5 7.7 7.9 9.4c1.1 2.2 2.8 3.9 5 5l1.7-1.6 3.9 2.4-.7 3.1c-.2.7-.8 1.1-1.5 1.1C9 19 5 15 3.6 7.7c-.1-.7.4-1.3 1.1-1.5l2.4-.7Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </nav>
     </div>
-  </div>
+  </header>
 
-  <canvas id="sceneCanvas"></canvas>
-
-  <div id="atlasStage" class="active">
-    <div class="atlas-wrap" id="atlasWrap">
-      <img
-        id="atlasImg"
-        src="https://i.ibb.co/5gF2VJhm/image.jpg"
-        alt="Human Skeleton"
-        data-step="0"
-        onerror="
-          if (this.dataset.step === '0') { this.dataset.step = '1'; this.src = 'https://i.ibb.co/5gF2VJhm/image.png'; }
-          else if (this.dataset.step === '1') { this.dataset.step = '2'; this.src = 'skeleton.jpg'; }
-          else { this.style.opacity = '0.2'; }
-        "
-      />
-    </div>
-  </div>
-
-  <aside class="card" id="infoCard">
-    <div class="card-head">
-      <div>
-        <h2 id="cName">Cranium</h2>
-        <div class="latin" id="cLatin">Ossa cranii</div>
+  <main>
+    <section class="hero" id="home">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">Kozhin Recovery Clinic · Chamchamal</p>
+          <h1>A thoughtful path back to <em>movement.</em></h1>
+          <p class="hero-copy">Physical rehabilitation with care, encouragement, and a focus on the movement that matters in your everyday life.</p>
+          <div class="hero-actions">
+            <a class="button button-lime" href="tel:+9647728566000">
+              Call 0772 856 6000
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.1 3.8 9.5 7.7 7.9 9.4c1.1 2.2 2.8 3.9 5 5l1.7-1.6 3.9 2.4-.7 3.1c-.2.7-.8 1.1-1.5 1.1C9 19 5 15 3.6 7.7c-.1-.7.4-1.3 1.1-1.5l2.4-.7Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <span class="hero-location">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="10" r="2.2" stroke="currentColor" stroke-width="1.5"/></svg>
+              Chamchamal, Kurdistan Region
+            </span>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-halo"></div>
+          <div class="art-panel">
+            <svg viewBox="0 0 240 190" fill="none">
+              <path d="M119 22c-20 0-34 14-34 33 0 11 5 19 12 25-7 8-11 20-11 34v25c0 6 4 11 10 11h47c6 0 10-5 10-11v-25c0-14-4-26-11-34 7-6 12-14 12-25 0-19-15-33-35-33Z" fill="#dcece4" fill-opacity=".92"/>
+              <path d="M87 83 63 94c-8 4-13 12-14 21l-4 33m108-65 24 11c8 4 13 12 14 21l4 33M98 149l-3 28m48-28 3 28M98 91l21 8 22-8" stroke="#d5ef91" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M102 57c9 7 24 7 34 0M108 116h23" stroke="#315451" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="62" cy="47" r="4" fill="#d5ef91"/><circle cx="182" cy="57" r="3" fill="#d5ef91"/>
+              <path d="M37 67c9-8 18-11 28-10M174 35c10 2 17 7 23 14" stroke="#91b6a1" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="3 5"/>
+            </svg>
+            <span class="art-caption">One step at a time.</span>
+          </div>
+          <div class="hero-note"><strong>Care that starts with you</strong>Individual needs. Shared goals.</div>
+        </div>
       </div>
-      <button id="btnClose" type="button">✕</button>
+    </section>
+
+    <section class="intro" id="about">
+      <div class="wrap intro-grid">
+        <div>
+          <p class="eyebrow">A little about us</p>
+          <h2>Recovery is personal. Your care should be, too.</h2>
+        </div>
+        <div class="intro-copy">
+          <p>At Kozhin Recovery Clinic, we believe progress begins with listening. We offer a welcoming place to talk about your movement goals and explore the next steps in your physical rehabilitation.</p>
+          <p>Whether you are working toward more confidence in daily movement or building a routine for recovery, our approach is centered on your needs, your pace, and the goals you choose together with your care provider.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="services" id="services">
+      <div class="wrap">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">How we can help</p>
+            <h2>Small steps can move you forward.</h2>
+          </div>
+          <p>Every person and recovery journey is different. Start a conversation with the clinic about the support that may be right for you.</p>
+        </div>
+        <div class="service-grid">
+          <article class="service-card">
+            <span class="service-number">01 / Mobility</span>
+            <h3>Move with confidence</h3>
+            <p>Explore movement and mobility goals with supportive guidance at a pace that feels right for you.</p>
+          </article>
+          <article class="service-card">
+            <span class="service-number">02 / Strength</span>
+            <h3>Build everyday strength</h3>
+            <p>Work toward strength and function through a thoughtful, goal-focused rehabilitation approach.</p>
+          </article>
+          <article class="service-card">
+            <span class="service-number">03 / Progress</span>
+            <h3>Find your next step</h3>
+            <p>Talk through your needs and make a clear plan for staying engaged with your recovery journey.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="approach" id="care">
+      <div class="wrap approach-grid">
+        <div class="approach-visual" aria-hidden="true">
+          <span class="step-shape">step</span>
+          <span class="visual-label">Your pace · Your progress</span>
+        </div>
+        <div class="approach-copy">
+          <p class="eyebrow">Our approach</p>
+          <h2>Care is a conversation, not a checklist.</h2>
+          <p>We believe good rehabilitation begins with understanding what matters to you. Get in touch to discuss your needs and learn more about visiting Kozhin Recovery Clinic.</p>
+          <ul class="principles">
+            <li>Start by listening to your needs and goals</li>
+            <li>Keep the next steps clear and manageable</li>
+            <li>Make space for progress at your own pace</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="contact">
+      <div class="wrap contact-grid">
+        <div class="contact-copy">
+          <p class="eyebrow">Come say hello</p>
+          <h2>Let’s talk about what recovery can look like for you.</h2>
+          <p>Call the clinic to ask a question or discuss arranging a visit. We’re here in Chamchamal, Kurdistan Region, Iraq.</p>
+        </div>
+        <div class="contact-card">
+          <div class="contact-row">
+            <span class="contact-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M7.1 3.8 9.5 7.7 7.9 9.4c1.1 2.2 2.8 3.9 5 5l1.7-1.6 3.9 2.4-.7 3.1c-.2.7-.8 1.1-1.5 1.1C9 19 5 15 3.6 7.7c-.1-.7.4-1.3 1.1-1.5l2.4-.7Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span><span class="contact-label">Call us</span><a class="contact-value" href="tel:+9647728566000">0772 856 6000</a></span>
+          </div>
+          <div class="contact-row">
+            <span class="contact-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="10" r="2.2" stroke="currentColor" stroke-width="1.5"/></svg>
+            </span>
+            <span><span class="contact-label">Find us</span><a class="contact-value" href="https://maps.google.com/?q=Chamchamal%2C+Kurdistan+Region%2C+Iraq" target="_blank" rel="noopener noreferrer">Chamchamal, Kurdistan Region, Iraq ↗</a></span>
+          </div>
+          <a class="button button-lime" href="tel:+9647728566000">Call Kozhin Recovery Clinic</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p>© <span id="year">2026</span> Kozhin Recovery Clinic · Chamchamal, Kurdistan Region, Iraq</p>
+      <a href="#home">Back to top ↑</a>
     </div>
-    <h3>Overview</h3>
-    <p id="cOverview"></p>
-    <h3>Key Landmarks</h3>
-    <ul id="cLandmarks"></ul>
-    <h3>Articulations</h3>
-    <p id="cArticulations"></p>
-    <h3>Clinical Correlation</h3>
-    <p id="cClinical"></p>
-  </aside>
-
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  </footer>
+  <script>
+    const menuButton = document.querySelector(".menu-toggle");
+    const navigation = document.querySelector(".nav-links");
+    menuButton.addEventListener("click", () => {
+      const isOpen = menuButton.getAttribute("aria-expanded") === "true";
+      menuButton.setAttribute("aria-expanded", String(!isOpen));
+      menuButton.setAttribute("aria-label", isOpen ? "Open navigation menu" : "Close navigation menu");
+      navigation.classList.toggle("open", !isOpen);
+    });
+    navigation.addEventListener("click", (event) => {
+      if (event.target.closest("a")) {
+        menuButton.setAttribute("aria-expanded", "false");
+        menuButton.setAttribute("aria-label", "Open navigation menu");
+        navigation.classList.remove("open");
       }
-    }
-  </script>
-  <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-
-    const BONES = {
-      cranium: { name: 'Cranium (Skull)', latin: 'Ossa cranii', x: 50, y: 11, pos: [0, 1.68, 0.05], overview: 'Protects the brain and houses sensory organs.', landmarks: ['Frontal & parietal bones', 'Pterion'], articulations: 'C1 atlas & mandible', clinical: 'Pterion trauma risks epidural hematoma.' },
-      mandible: { name: 'Mandible', latin: 'Mandibula', x: 50, y: 18, pos: [0, 1.54, 0.06], overview: 'Only movable bone of the skull.', landmarks: ['Mental protuberance', 'Condylar process'], articulations: 'TMJ', clinical: 'TMJ dislocation & alveolar block.' },
-      clavicle: { name: 'Clavicle', latin: 'Clavicula', x: 43, y: 24, pos: [0.14, 1.38, 0.06], overview: 'S-shaped strut holding the shoulder laterally.', landmarks: ['Sternal & acromial ends'], articulations: 'Sternum & acromion', clinical: 'Middle-third fracture is most common.' },
-      sternum: { name: 'Sternum', latin: 'Sternum', x: 50, y: 29, pos: [0, 1.24, 0.11], overview: 'Midline bone of the anterior thorax.', landmarks: ['Manubrium', 'Sternal angle', 'Xiphoid'], articulations: 'Clavicles & ribs 1–7', clinical: 'CPR & sternotomy landmark.' },
-      ribs: { name: 'Rib Cage', latin: 'Costae (1–12)', x: 41, y: 33, pos: [-0.12, 1.22, 0.04], overview: 'Twelve pairs protecting thoracic organs.', landmarks: ['True, false & floating ribs'], articulations: 'Thoracic vertebrae & sternum', clinical: 'Rib 4–9 fractures & flail chest.' },
-      humerus: { name: 'Humerus', latin: 'Humerus', x: 34, y: 41, pos: [0.28, 1.16, 0], overview: 'Long bone of the arm.', landmarks: ['Head', 'Deltoid tuberosity', 'Epicondyles'], articulations: 'Glenoid, radius & ulna', clinical: 'Radial nerve palsy in shaft fracture.' },
-      radius: { name: 'Radius', latin: 'Radius', x: 31, y: 52, pos: [0.35, 0.90, 0.03], overview: 'Lateral forearm bone.', landmarks: ['Head', 'Styloid process'], articulations: 'Humerus, ulna & carpals', clinical: 'Colles distal fracture.' },
-      ulna: { name: 'Ulna', latin: 'Ulna', x: 69, y: 52, pos: [-0.33, 0.90, -0.01], overview: 'Medial stabilizing forearm bone.', landmarks: ['Olecranon', 'Trochlear notch'], articulations: 'Humerus & radius', clinical: 'Olecranon bursitis.' },
-      pelvis: { name: 'Pelvis & Sacrum', latin: 'Cingulum pelvicum', x: 50, y: 54, pos: [0, 0.82, 0], overview: 'Transfers axial weight to the lower limbs.', landmarks: ['Ilium', 'Sacrum', 'Pubis', 'Ischium'], articulations: 'L5, SI joints & femur', clinical: 'Pelvic ring hemorrhage risk.' },
-      femur: { name: 'Femur', latin: 'Femur', x: 43, y: 69, pos: [0.13, 0.56, 0.01], overview: 'Longest and strongest bone in the body.', landmarks: ['Head', 'Greater trochanter', 'Condyles'], articulations: 'Acetabulum, tibia & patella', clinical: 'Neck fracture risks head necrosis.' },
-      patella: { name: 'Patella', latin: 'Patella', x: 44, y: 78, pos: [0.13, 0.39, 0.06], overview: 'Sesamoid bone within the quadriceps tendon.', landmarks: ['Base & apex'], articulations: 'Femoral trochlea', clinical: 'Patellar dislocation.' },
-      tibia: { name: 'Tibia', latin: 'Tibia', x: 44, y: 86, pos: [0.13, 0.21, 0.01], overview: 'Main weight-bearing bone of the leg.', landmarks: ['Plateau', 'Anterior crest', 'Medial malleolus'], articulations: 'Femur, fibula & talus', clinical: 'Shin splints & open fractures.' },
-      fibula: { name: 'Fibula', latin: 'Fibula', x: 40, y: 86, pos: [0.17, 0.21, -0.01], overview: 'Slender lateral leg bone.', landmarks: ['Head', 'Lateral malleolus'], articulations: 'Tibia & talus', clinical: 'Fibular neck nerve injury.' }
-    };
-
-    const card = document.getElementById('infoCard');
-    function showBone(key) {
-      const b = BONES[key];
-      if (!b) return;
-      document.getElementById('cName').textContent = b.name;
-      document.getElementById('cLatin').textContent = b.latin;
-      document.getElementById('cOverview').textContent = b.overview;
-      document.getElementById('cArticulations').textContent = b.articulations;
-      document.getElementById('cClinical').textContent = b.clinical;
-      document.getElementById('cLandmarks').innerHTML = b.landmarks.map(l => `<li>${l}</li>`).join('');
-      card.classList.add('open');
-      document.querySelectorAll('.hotspot').forEach(el => el.classList.toggle('selected', el.dataset.key === key));
-    }
-    document.getElementById('btnClose').onclick = () => card.classList.remove('open');
-
-    // Clean hotspots (no text labels on the skeleton)
-    const atlasWrap = document.getElementById('atlasWrap');
-    Object.entries(BONES).forEach(([key, b]) => {
-      const dot = document.createElement('button');
-      dot.type = 'button';
-      dot.className = 'hotspot';
-      dot.dataset.key = key;
-      dot.style.left = `${b.x}%`;
-      dot.style.top = `${b.y}%`;
-      dot.title = 'Tap to inspect';
-      dot.onclick = () => showBone(key);
-      atlasWrap.appendChild(dot);
     });
-
-    // Three.js 3D Orbit + GLB loader
-    const canvas = document.getElementById('sceneCanvas');
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    renderer.setSize(innerWidth, innerHeight);
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.05, 50);
-    camera.position.set(0, 1.0, 3.2);
-    const controls = new OrbitControls(camera, canvas);
-    controls.target.set(0, 0.95, 0);
-    controls.enableDamping = true;
-
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x1e293b, 1.4));
-    const dl = new THREE.DirectionalLight(0xffffff, 2.2);
-    dl.position.set(3, 5, 4);
-    scene.add(dl);
-
-    const root = new THREE.Group();
-    scene.add(root);
-
-    const mat = new THREE.MeshStandardMaterial({ color: 0xe2d8c3, roughness: 0.65 });
-    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.12, 24, 20), mat);
-    skull.position.set(0, 1.68, 0);
-    skull.userData.boneKey = 'cranium';
-    root.add(skull);
-
-    const loader = new GLTFLoader();
-    document.getElementById('glbInput').addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const url = URL.createObjectURL(file);
-      loader.load(url, (gltf) => {
-        root.clear();
-        const model = gltf.scene;
-        const box = new THREE.Box3().setFromObject(model);
-        const s = box.getSize(new THREE.Vector3());
-        model.scale.setScalar(1.8 / Math.max(s.x, s.y, s.z || 1));
-        box.setFromObject(model);
-        model.position.y -= box.min.y;
-        model.traverse(o => { if (o.isMesh) o.userData.boneKey = 'cranium'; });
-        root.add(model);
-        URL.revokeObjectURL(url);
-        setMode('3d');
-      });
-    });
-
-    const raycaster = new THREE.Raycaster();
-    const ptr = new THREE.Vector2();
-    let down = { x: 0, y: 0 };
-    canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
-    canvas.addEventListener('pointerup', e => {
-      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
-      const r = canvas.getBoundingClientRect();
-      ptr.x = ((e.clientX - r.left) / r.width) * 2 - 1;
-      ptr.y = -((e.clientY - r.top) / r.height) * 2 + 1;
-      raycaster.setFromCamera(ptr, camera);
-      const hits = raycaster.intersectObjects(root.children, true);
-      if (hits.length) showBone(hits[0].object.userData.boneKey || 'cranium');
-    });
-
-    const atlasStage = document.getElementById('atlasStage');
-    const btnAtlas = document.getElementById('btnModeAtlas');
-    const btn3D = document.getElementById('btnMode3D');
-    function setMode(mode) {
-      const is3d = mode === '3d';
-      atlasStage.classList.toggle('active', !is3d);
-      canvas.style.display = is3d ? 'block' : 'none';
-      btn3D.classList.toggle('active', is3d);
-      btnAtlas.classList.toggle('active', !is3d);
-    }
-    btnAtlas.onclick = () => setMode('atlas');
-    btn3D.onclick = () => setMode('3d');
-    setMode('atlas');
-
-    let spin = false;
-    document.getElementById('btnSpin').onclick = e => { spin = !spin; e.currentTarget.classList.toggle('active', spin); };
-    document.getElementById('btnReset').onclick = () => { camera.position.set(0, 1.0, 3.2); controls.target.set(0, 0.95, 0); card.classList.remove('open'); };
-
-    addEventListener('resize', () => {
-      camera.aspect = innerWidth / innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(innerWidth, innerHeight);
-    });
-
-    (function loop() {
-      requestAnimationFrame(loop);
-      if (spin) root.rotation.y += 0.006;
-      controls.update();
-      renderer.render(scene, camera);
-    })();
+    document.getElementById("year").textContent = String(new Date().getFullYear());
   </script>
 </body>
 </html>
